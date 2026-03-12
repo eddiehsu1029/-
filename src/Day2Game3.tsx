@@ -30,6 +30,7 @@ export default function Day2Game3() {
   const [sandScore, setSandScore] = useState(0);
   const [showSandAnim, setShowSandAnim] = useState(false);
   const [sandParticles, setSandParticles] = useState<number[]>([]);
+  const [isCompleted, setIsCompleted] = useState(false);
 
   const currentJob = JOBS[currentJobIndex];
   
@@ -72,6 +73,18 @@ export default function Day2Game3() {
       setRevealed(false);
       setTrueValueRevealed(false);
       setActiveEvent(null);
+    } else {
+      setIsCompleted(true);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentJobIndex > 0) {
+      setCurrentJobIndex(prev => prev - 1);
+      setPredictedScores([3, 3, 3]);
+      setRevealed(false);
+      setTrueValueRevealed(false);
+      setActiveEvent(null);
     }
   };
 
@@ -92,6 +105,33 @@ export default function Day2Game3() {
 
   const predictedPoints = predictedScores.map((s, i) => getPoint(i, s)).map(p => `${p.x},${p.y}`).join(' ');
   const actualPoints = actualScores.map((s, i) => getPoint(i, s)).map(p => `${p.x},${p.y}`).join(' ');
+
+  if (isCompleted) {
+    return (
+      <div className="flex flex-col items-center justify-center w-full max-w-5xl mx-auto h-[600px] bg-[#FDF6E3] rounded-3xl border-4 border-[#E6C280] p-8 text-center shadow-2xl">
+        <div className="text-8xl mb-6 drop-shadow-md">🏆</div>
+        <h2 className="text-4xl font-black text-[#8B5A2B] mb-4">挑戰完成！</h2>
+        <p className="text-xl text-[#8B5A2B] mb-8 leading-relaxed">
+          你總共累積了 <span className="text-3xl font-black text-red-500 mx-2">{sandScore}</span> 點沙子誤差。<br/>
+          記住博士狗的話：「薪水是價格，尊重是價值！」
+        </p>
+        <button 
+          onClick={() => {
+            setIsCompleted(false);
+            setCurrentJobIndex(0);
+            setSandScore(0);
+            setPredictedScores([3, 3, 3]);
+            setRevealed(false);
+            setTrueValueRevealed(false);
+            setActiveEvent(null);
+          }}
+          className="px-8 py-4 bg-[#D4A373] hover:bg-[#C28E5E] text-white font-bold text-xl rounded-xl transition-colors shadow-md"
+        >
+          重新挑戰
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col w-full max-w-5xl mx-auto bg-[#FDF6E3] rounded-3xl border-4 border-[#E6C280] shadow-2xl overflow-hidden min-h-[600px] font-sans relative">
@@ -228,7 +268,17 @@ export default function Day2Game3() {
             {/* Actual Points */}
             {revealed && [0, 1, 2].map(i => {
               const p = getPoint(i, actualScores[i]);
-              return <circle key={`act-${i}`} cx={p.x} cy={p.y} r="6" fill="#10B981" />;
+              const angle = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
+              const tx = p.x + 20 * Math.cos(angle);
+              const ty = p.y + 20 * Math.sin(angle);
+              return (
+                <g key={`act-${i}`}>
+                  <circle cx={p.x} cy={p.y} r="6" fill="#10B981" />
+                  <text x={tx} y={ty} fill="#10B981" fontSize="16" fontWeight="bold" textAnchor="middle" dominantBaseline="middle">
+                    {actualScores[i]}
+                  </text>
+                </g>
+              );
             })}
           </svg>
           
@@ -250,7 +300,12 @@ export default function Day2Game3() {
                   disabled={revealed}
                   className="w-full accent-[#8B5A2B]"
                 />
-                <span className="text-sm font-bold text-[#D4A373] mt-1">{predictedScores[i]}</span>
+                <div className="flex flex-col items-center mt-1">
+                  <span className="text-sm font-bold text-[#D4A373]">預測: {predictedScores[i]}</span>
+                  {revealed && (
+                    <span className="text-sm font-bold text-emerald-600">實際: {actualScores[i]}</span>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -267,11 +322,20 @@ export default function Day2Game3() {
             <motion.div 
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="text-center mb-6 w-full bg-emerald-50 rounded-xl p-4 border border-emerald-200"
+              className="text-center mb-6 w-full bg-emerald-50 rounded-xl p-4 border border-emerald-200 shadow-inner"
             >
               <div className="text-sm font-bold text-emerald-600 mb-1">實際 S 分數</div>
-              <div className="text-5xl font-black text-emerald-500">{actualS}</div>
-              <div className="text-sm font-bold text-red-500 mt-2">誤差: {Math.abs(predictedS - actualS)}</div>
+              <div className="text-5xl font-black text-emerald-500 mb-3">{actualS}</div>
+              
+              <div className="flex justify-center gap-2 text-xs font-bold text-emerald-700 mb-3 bg-white/60 py-1.5 rounded-lg">
+                <span>專業:{actualScores[0]}</span>
+                <span>辛苦:{actualScores[1]}</span>
+                <span>需求:{actualScores[2]}</span>
+              </div>
+
+              <div className="text-sm font-bold text-red-500 bg-red-50 py-1.5 rounded-lg border border-red-100">
+                獲得沙子 (誤差): {Math.abs(predictedS - actualS)}
+              </div>
             </motion.div>
           )}
 
@@ -293,12 +357,21 @@ export default function Day2Game3() {
                   <Heart className="w-5 h-5" />
                   揭曉真實價值
                 </button>
-                <button 
-                  onClick={handleNext}
-                  className="w-full py-3 bg-[#D4A373] hover:bg-[#C28E5E] text-white font-bold rounded-xl shadow-md transition-colors"
-                >
-                  {currentJobIndex < JOBS.length - 1 ? '下一個職業' : '完成挑戰'}
-                </button>
+                <div className="flex gap-2 w-full">
+                  <button 
+                    onClick={handlePrev}
+                    disabled={currentJobIndex === 0}
+                    className="flex-1 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl shadow-md transition-colors disabled:opacity-50"
+                  >
+                    上一題
+                  </button>
+                  <button 
+                    onClick={handleNext}
+                    className="flex-1 py-3 bg-[#D4A373] hover:bg-[#C28E5E] text-white font-bold rounded-xl shadow-md transition-colors"
+                  >
+                    {currentJobIndex < JOBS.length - 1 ? '下一題' : '完成挑戰'}
+                  </button>
+                </div>
               </>
             )}
           </div>
@@ -337,8 +410,8 @@ export default function Day2Game3() {
           >
             <motion.div
               initial={{ scale: 0 }}
-              animate={{ scale: [0, 1.2, 1] }}
-              transition={{ duration: 0.8, type: "spring" }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.8, type: "spring", bounce: 0.5 }}
               className="relative"
             >
               <Heart className="w-64 h-64 text-pink-500 fill-pink-500 drop-shadow-[0_0_30px_rgba(236,72,153,0.5)]" />

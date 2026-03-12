@@ -1,10 +1,15 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Map, BookOpen, Star, X, Play, Trophy, TreePine, Coins, Wallet, PiggyBank, TrendingUp, Gem, Presentation, Gamepad2, ArrowLeft, ChevronLeft, ChevronRight, Flag, Landmark, Waves, Palmtree } from 'lucide-react';
+import { Map, BookOpen, Star, X, Play, Trophy, TreePine, Coins, Wallet, PiggyBank, TrendingUp, Gem, Presentation, Gamepad2, ArrowLeft, ChevronLeft, ChevronRight, Flag, Landmark, Waves, Palmtree, ExternalLink } from 'lucide-react';
 import Day1Game from './Day1Game';
 import Day1Game2 from './Day1Game2';
 import Day2Game1 from './Day2Game1';
 import Day2Game3 from './Day2Game3';
+import Day3Game1 from './Day3Game1';
+import Day3Game4 from './Day3Game4';
+import Day4Game2 from './Day4Game2';
+import Day5Game1 from './Day5Game1';
+import Day5Game2 from './Day5Game2';
 
 // 課程關卡資料
 const courses = [
@@ -48,7 +53,7 @@ const courses = [
   { 
     id: 3, 
     day: 'Day 3',
-    title: '學會存錢', 
+    title: '金錢島嶼-聰明用錢', 
     desc: '第一桶金。', 
     x: 30, 
     y: 40,
@@ -59,7 +64,10 @@ const courses = [
       { id: 1, title: '3-2超級比價爭霸賽', embedUrl: 'https://docs.google.com/presentation/d/1RhqZKUtePxNnUQJC0KfZYB42CvTsYRQN/embed?start=false&loop=false&delayms=3000' },
       { id: 2, title: '3-3夢想存錢筒', embedUrl: 'https://docs.google.com/presentation/d/1m1PGg2HcgPnBG34-34YHD7hq2kBw1X_O/embed?start=false&loop=false&delayms=3000' },
     ],
-    games: []
+    games: [
+      { id: 0, title: '3-1想要與需要', component: 'Day3Game1' },
+      { id: 1, title: '3-4十枚代幣的挑戰', component: 'Day3Game4' }
+    ]
   },
   { 
     id: 4, 
@@ -73,13 +81,15 @@ const courses = [
     ppts: [
       { id: 0, title: '4-2蘋果樹小農', embedUrl: 'https://docs.google.com/presentation/d/1GIYk2IQQ0YvRLGwwekKQfvyoL50n9czT/embed?start=false&loop=false&delayms=3000' },
     ],
-    games: []
+    games: [
+      { id: 0, title: '4-2蘋果樹小農', component: 'Day4Game2' }
+    ]
   },
   { 
     id: 5, 
     day: 'Day 5',
     title: '夢想島', 
-    desc: '用滾雪球投資法變出 100 萬。', 
+    desc: '錢與品格', 
     x: 80, 
     y: 15,
     color: 'bg-rose-500',
@@ -89,7 +99,10 @@ const courses = [
       { id: 1, title: '核心觀念講解', embedUrl: '' },
       { id: 2, title: '案例分析與討論', embedUrl: '' },
     ],
-    games: []
+    games: [
+      { id: 0, title: '5-1錢與品格', component: 'Day5Game1' },
+      { id: 1, title: '5-2酷美雞的財富重量', component: 'Day5Game2' }
+    ]
   },
 ];
 
@@ -161,7 +174,7 @@ export default function App() {
           <div className="absolute inset-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at center, #4ade80 0%, transparent 70%)' }}></div>
           
           {/* 左側：PPT 列表 */}
-          <div className="w-80 flex flex-col gap-4 z-10 overflow-y-auto pr-2">
+          <div className="w-80 flex flex-col gap-4 z-10 overflow-y-auto pr-2 pb-4 relative">
             <h2 className="text-xl font-bold text-yellow-300 mb-2 flex items-center gap-2 drop-shadow-md">
               <BookOpen className="w-6 h-6" />
               簡報列表
@@ -189,6 +202,19 @@ export default function App() {
                 </div>
               </button>
             ))}
+
+            {/* 前往互動遊戲區按鈕 */}
+            {selectedCourseData.games && selectedCourseData.games.length > 0 && (
+              <div className="mt-auto pt-8">
+                <button
+                  onClick={() => setViewState('game')}
+                  className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-white font-black text-lg py-4 rounded-2xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] hover:shadow-[0_0_30px_rgba(16,185,129,0.6)] active:scale-95 flex items-center justify-center gap-3 border-2 border-emerald-300/50"
+                >
+                  <Gamepad2 className="w-6 h-6" />
+                  前往互動遊戲區
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 右側：PPT 播放區 */}
@@ -298,6 +324,19 @@ export default function App() {
                 <KuMeiChicken />
               </motion.div>
             </div>
+
+            {/* 前往故事繪本區按鈕 */}
+            {selectedCourseData.ppts && selectedCourseData.ppts.length > 0 && (
+              <div className="mt-4 pb-4">
+                <button
+                  onClick={() => setViewState('ppt')}
+                  className="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-400 hover:to-amber-500 text-white font-black text-lg py-4 rounded-2xl transition-all shadow-[0_0_20px_rgba(250,204,21,0.4)] hover:shadow-[0_0_30px_rgba(250,204,21,0.6)] active:scale-95 flex items-center justify-center gap-3 border-2 border-yellow-300/50"
+                >
+                  <BookOpen className="w-6 h-6" />
+                  前往故事繪本區
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 右側：遊戲播放區 */}
@@ -308,6 +347,11 @@ export default function App() {
                 {activeGame.component === 'Day1Game2' && <Day1Game2 />}
                 {activeGame.component === 'Day2Game1' && <Day2Game1 />}
                 {activeGame.component === 'Day2Game3' && <Day2Game3 />}
+                {activeGame.component === 'Day3Game1' && <Day3Game1 />}
+                {activeGame.component === 'Day3Game4' && <Day3Game4 onBack={() => setViewState('map')} />}
+                {activeGame.component === 'Day4Game2' && <Day4Game2 onBack={() => setViewState('map')} />}
+                {activeGame.component === 'Day5Game1' && <Day5Game1 onBack={() => setViewState('map')} />}
+                {activeGame.component === 'Day5Game2' && <Day5Game2 onBack={() => setViewState('map')} />}
                 {/* 可以擴充其他遊戲元件 */}
               </div>
             ) : (
@@ -340,6 +384,17 @@ export default function App() {
 
       {/* 頂部標題 */}
       <header className="relative z-10 p-6 flex flex-col items-center justify-center shrink-0 mt-4">
+        {/* 教學資源按鈕 */}
+        <a 
+          href="https://drive.google.com/drive/folders/1bJ_atzgIk00TwtHtmnBWgEKzW4KCsV0Q?usp=drive_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute top-0 right-4 md:top-4 md:right-8 bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-full flex items-center gap-2 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 z-20"
+        >
+          <ExternalLink className="w-4 h-4" />
+          <span className="font-bold text-sm">教學資源</span>
+        </a>
+
         <div className="flex items-center gap-4 mb-2">
           <div className="w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-600 rounded-2xl flex items-center justify-center border-2 border-yellow-300 shadow-[0_0_15px_rgba(250,204,21,0.5)]">
             <Map className="w-7 h-7 text-white" />
